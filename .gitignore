@@ -1,0 +1,31 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# Virtual environments
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# Build files
+build/
+dist/
+
+# Local data
+data/*.db
+data/*.sqlite3
+
+# Backups
+backups/*
+!backups/.gitkeep
+
+# Environment variables
+.env
+.env.*
+!.env.example

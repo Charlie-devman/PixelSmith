@@ -1,0 +1,21 @@
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pixelsmith"
+version = "0.1.0"
+description = "A procedural generative art studio"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.8",
+    "numpy>=2.0",
+    "Pillow>=11.0"
+]
+
+[project.scripts]
+pixelsmith = "pixelsmith.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
