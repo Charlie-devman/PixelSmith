@@ -175,6 +175,30 @@ class MainWindow(QMainWindow):
             self.schedule_live_update
         )
 
+        self.particle_density_slider.valueChanged.connect(
+            self.schedule_live_update
+        )
+
+        self.line_length_slider.valueChanged.connect(
+            self.schedule_live_update
+        )
+
+        self.flow_scale_slider.valueChanged.connect(
+            self.schedule_live_update
+        )
+
+        self.cell_density_slider.valueChanged.connect(
+            self.schedule_live_update
+        )
+
+        self.feed_rate_slider.valueChanged.connect(
+            self.schedule_live_update
+        )
+
+        self.kill_rate_slider.valueChanged.connect(
+            self.schedule_live_update
+        )
+
         self.algorithm_combo.currentTextChanged.connect(
             self.schedule_live_update
         )
@@ -278,12 +302,6 @@ class MainWindow(QMainWindow):
 
         side_layout.addSpacing(15)
 
-        colour_section = QLabel("COLOUR STUDIO")
-        colour_section.setObjectName("section")
-        side_layout.addWidget(colour_section)
-
-        side_layout.addSpacing(15)
-
         algorithm_section = QLabel("ART GENERATION")
         algorithm_section.setObjectName("section")
         side_layout.addWidget(algorithm_section)
@@ -293,6 +311,9 @@ class MainWindow(QMainWindow):
             "Spiral",
             "Mandelbrot",
             "Julia",
+            "Flow Field",
+            "Voronoi",
+            "Reaction-Diffusion",
         ])
         side_layout.addWidget(self.algorithm_combo)
 
@@ -300,9 +321,160 @@ class MainWindow(QMainWindow):
             self.update_algorithm_controls
         )
 
+        self.flow_controls = QFrame()
+        flow_layout = QVBoxLayout(self.flow_controls)
+        flow_layout.setContentsMargins(0, 8, 0, 8)
+        flow_layout.setSpacing(5)
+
+        flow_heading = QLabel("FLOW FIELD SETTINGS")
+        flow_heading.setObjectName("section")
+        flow_layout.addWidget(flow_heading)
+
+        flow_layout.addWidget(QLabel("Particle Density"))
+
+        self.particle_density_slider = QSlider(
+            Qt.Orientation.Horizontal
+        )
+        self.particle_density_slider.setRange(2, 30)
+        self.particle_density_slider.setValue(10)
+
+        self.particle_density_label = QLabel("1.0x")
+
+        flow_layout.addWidget(self.particle_density_slider)
+        flow_layout.addWidget(self.particle_density_label)
+
+        flow_layout.addWidget(QLabel("Line Length"))
+
+        self.line_length_slider = QSlider(
+            Qt.Orientation.Horizontal
+        )
+        self.line_length_slider.setRange(2, 30)
+        self.line_length_slider.setValue(10)
+
+        self.line_length_label = QLabel("1.0x")
+
+        flow_layout.addWidget(self.line_length_slider)
+        flow_layout.addWidget(self.line_length_label)
+
+        flow_layout.addWidget(QLabel("Flow Scale"))
+
+        self.flow_scale_slider = QSlider(
+            Qt.Orientation.Horizontal
+        )
+        self.flow_scale_slider.setRange(3, 30)
+        self.flow_scale_slider.setValue(10)
+
+        self.flow_scale_label = QLabel("1.0x")
+
+        flow_layout.addWidget(self.flow_scale_slider)
+        flow_layout.addWidget(self.flow_scale_label)
+
+        side_layout.addWidget(self.flow_controls)
+
+        self.voronoi_controls = QFrame()
+        voronoi_layout = QVBoxLayout(self.voronoi_controls)
+        voronoi_layout.setContentsMargins(0, 8, 0, 8)
+        voronoi_layout.setSpacing(5)
+
+        voronoi_heading = QLabel("VORONOI SETTINGS")
+        voronoi_heading.setObjectName("section")
+        voronoi_layout.addWidget(voronoi_heading)
+
+        voronoi_layout.addWidget(QLabel("Cell Density"))
+
+        self.cell_density_slider = QSlider(
+            Qt.Orientation.Horizontal
+        )
+        self.cell_density_slider.setRange(2, 30)
+        self.cell_density_slider.setValue(10)
+
+        self.cell_density_label = QLabel("1.0x")
+
+        voronoi_layout.addWidget(self.cell_density_slider)
+        voronoi_layout.addWidget(self.cell_density_label)
+
+        side_layout.addWidget(self.voronoi_controls)
+
+        self.reaction_controls = QFrame()
+        reaction_layout = QVBoxLayout(self.reaction_controls)
+        reaction_layout.setContentsMargins(0, 8, 0, 8)
+        reaction_layout.setSpacing(5)
+
+        reaction_heading = QLabel("REACTION-DIFFUSION SETTINGS")
+        reaction_heading.setObjectName("section")
+        reaction_layout.addWidget(reaction_heading)
+
+        reaction_layout.addWidget(QLabel("Feed Rate"))
+
+        self.feed_rate_slider = QSlider(
+            Qt.Orientation.Horizontal
+        )
+        self.feed_rate_slider.setRange(10, 80)
+        self.feed_rate_slider.setValue(35)
+        self.feed_rate_label = QLabel("0.035")
+
+        reaction_layout.addWidget(self.feed_rate_slider)
+        reaction_layout.addWidget(self.feed_rate_label)
+
+        reaction_layout.addWidget(QLabel("Kill Rate"))
+
+        self.kill_rate_slider = QSlider(
+            Qt.Orientation.Horizontal
+        )
+        self.kill_rate_slider.setRange(30, 80)
+        self.kill_rate_slider.setValue(62)
+        self.kill_rate_label = QLabel("0.062")
+
+        reaction_layout.addWidget(self.kill_rate_slider)
+        reaction_layout.addWidget(self.kill_rate_label)
+
+        side_layout.addWidget(self.reaction_controls)
+
+        self.feed_rate_slider.valueChanged.connect(
+            lambda value: self.feed_rate_label.setText(
+                f"{value / 1000:.3f}"
+            )
+        )
+
+        self.kill_rate_slider.valueChanged.connect(
+            lambda value: self.kill_rate_label.setText(
+                f"{value / 1000:.3f}"
+            )
+        )
+
         self.update_algorithm_controls(
             self.algorithm_combo.currentText()
         )
+
+        self.particle_density_slider.valueChanged.connect(
+            lambda value: self.particle_density_label.setText(
+                f"{value / 10:.1f}x"
+            )
+        )
+
+        self.line_length_slider.valueChanged.connect(
+            lambda value: self.line_length_label.setText(
+                f"{value / 10:.1f}x"
+            )
+        )
+
+        self.flow_scale_slider.valueChanged.connect(
+            lambda value: self.flow_scale_label.setText(
+                f"{value / 10:.1f}x"
+            )
+        )
+
+        self.cell_density_slider.valueChanged.connect(
+            lambda value: self.cell_density_label.setText(
+                f"{value / 10:.1f}x"
+            )
+        )
+
+        side_layout.addSpacing(20)
+
+        colour_section = QLabel("COLOUR STUDIO")
+        colour_section.setObjectName("section")
+        side_layout.addWidget(colour_section)
 
         self.palette_combo = QComboBox()
         self.palette_combo.addItems(PALETTES.keys())
@@ -315,6 +487,7 @@ class MainWindow(QMainWindow):
             self.create_custom_palette
         )
         side_layout.addWidget(self.custom_palette_button)
+
         self.manage_palette_button = QPushButton(
             "⚙ Manage Custom Palettes"
         )
@@ -565,7 +738,14 @@ class MainWindow(QMainWindow):
         layout.addWidget(algorithm_label)
 
         algorithm_combo = QComboBox()
-        algorithm_combo.addItems(["Spiral", "Mandelbrot", "Julia"])
+        algorithm_combo.addItems([
+            "Spiral",
+            "Mandelbrot",
+            "Julia",
+            "Flow Field",
+            "Voronoi",
+            "Reaction-Diffusion",
+        ])
         layout.addWidget(algorithm_combo)
 
         preview = QLabel("Generating preview...")
@@ -682,10 +862,24 @@ class MainWindow(QMainWindow):
 
     def update_algorithm_controls(self, algorithm):
 
-        if algorithm in ("Mandelbrot", "Julia"):
+        is_flow_field = algorithm == "Flow Field"
+        is_voronoi = algorithm == "Voronoi"
+        is_reaction = algorithm == "Reaction-Diffusion"
+
+        self.flow_controls.setVisible(is_flow_field)
+        self.voronoi_controls.setVisible(is_voronoi)
+        self.reaction_controls.setVisible(is_reaction)
+
+        if algorithm in (
+            "Mandelbrot",
+            "Julia",
+            "Flow Field",
+            "Voronoi",
+            "Reaction-Diffusion",
+        ):
             self.symmetry_slider.setEnabled(False)
             self.symmetry_slider.setToolTip(
-                "Symmetry is only used by the Spiral algorithm."
+                "Symmetry is not used by this algorithm."
             )
         else:
             self.symmetry_slider.setEnabled(True)
@@ -716,6 +910,12 @@ class MainWindow(QMainWindow):
                 symmetry=self.symmetry_slider.value(),
                 palette_name=self.palette_combo.currentText(),
                 algorithm_name=self.algorithm_combo.currentText(),
+                particle_density=self.particle_density_slider.value() / 10,
+                line_length=self.line_length_slider.value() / 10,
+                flow_scale=self.flow_scale_slider.value() / 10,
+                cell_density=self.cell_density_slider.value() / 10,
+                feed_rate=self.feed_rate_slider.value() / 1000,
+                kill_rate=self.kill_rate_slider.value() / 1000,
             )
 
             self.canvas.set_image(self.current_image)
@@ -962,6 +1162,12 @@ class MainWindow(QMainWindow):
                 algorithm_name=self.algorithm_combo.currentText(),
                 width=width,
                 height=height,
+                particle_density=self.particle_density_slider.value() / 10,
+                line_length=self.line_length_slider.value() / 10,
+                flow_scale=self.flow_scale_slider.value() / 10,
+                cell_density=self.cell_density_slider.value() / 10,
+                feed_rate=self.feed_rate_slider.value() / 1000,
+                kill_rate=self.kill_rate_slider.value() / 1000,
             )
 
             if file_format == "JPEG":

@@ -3,6 +3,9 @@ import unittest
 from pixelsmith.algorithms.spirals import generate_spiral
 from pixelsmith.algorithms.fractals import generate_mandelbrot
 from pixelsmith.algorithms.julia import generate_julia
+from pixelsmith.algorithms.flow_fields import generate_flow_field
+from pixelsmith.algorithms.voronoi import generate_voronoi
+from pixelsmith.algorithms.reaction_diffusion import generate_reaction_diffusion
 from pixelsmith.core.palette import PALETTES
 
 
@@ -98,6 +101,128 @@ class TestPixelSmithAlgorithms(unittest.TestCase):
         )
 
         self.assertEqual(
+            self.image_signature(first),
+            self.image_signature(second),
+        )
+
+
+    def test_voronoi_generation(self):
+        image = generate_voronoi(
+            width=self.width,
+            height=self.height,
+            seed=1234,
+            complexity=self.complexity,
+            palette=self.palette,
+        )
+        self.check_image(image)
+
+    def test_voronoi_seed_reproducibility(self):
+        first = generate_voronoi(
+            self.width, self.height, 1234,
+            self.complexity, self.palette
+        )
+        second = generate_voronoi(
+            self.width, self.height, 1234,
+            self.complexity, self.palette
+        )
+
+        self.assertEqual(
+            self.image_signature(first),
+            self.image_signature(second),
+        )
+
+    def test_voronoi_different_seeds(self):
+        first = generate_voronoi(
+            self.width, self.height, 1234,
+            self.complexity, self.palette
+        )
+        second = generate_voronoi(
+            self.width, self.height, 5678,
+            self.complexity, self.palette
+        )
+
+        self.assertNotEqual(
+            self.image_signature(first),
+            self.image_signature(second),
+        )
+
+    def test_reaction_diffusion_generation(self):
+        image = generate_reaction_diffusion(
+            self.width,
+            self.height,
+            1234,
+            self.complexity,
+            self.palette,
+        )
+        self.check_image(image)
+
+    def test_reaction_diffusion_seed_reproducibility(self):
+        first = generate_reaction_diffusion(
+            self.width, self.height, 1234,
+            self.complexity, self.palette
+        )
+        second = generate_reaction_diffusion(
+            self.width, self.height, 1234,
+            self.complexity, self.palette
+        )
+
+        self.assertEqual(
+            self.image_signature(first),
+            self.image_signature(second),
+        )
+
+    def test_reaction_diffusion_different_seeds(self):
+        first = generate_reaction_diffusion(
+            self.width, self.height, 1234,
+            self.complexity, self.palette
+        )
+        second = generate_reaction_diffusion(
+            self.width, self.height, 5678,
+            self.complexity, self.palette
+        )
+
+        self.assertNotEqual(
+            self.image_signature(first),
+            self.image_signature(second),
+        )
+
+    def test_flow_field_generation(self):
+        image = generate_flow_field(
+            width=self.width,
+            height=self.height,
+            seed=1234,
+            complexity=self.complexity,
+            symmetry=6,
+            palette=self.palette,
+        )
+        self.check_image(image)
+
+    def test_flow_field_seed_reproducibility(self):
+        first = generate_flow_field(
+            self.width, self.height, 1234,
+            self.complexity, 6, self.palette
+        )
+        second = generate_flow_field(
+            self.width, self.height, 1234,
+            self.complexity, 6, self.palette
+        )
+
+        self.assertEqual(
+            self.image_signature(first),
+            self.image_signature(second),
+        )
+
+    def test_flow_field_different_seeds(self):
+        first = generate_flow_field(
+            self.width, self.height, 1234,
+            self.complexity, 6, self.palette
+        )
+        second = generate_flow_field(
+            self.width, self.height, 5678,
+            self.complexity, 6, self.palette
+        )
+
+        self.assertNotEqual(
             self.image_signature(first),
             self.image_signature(second),
         )
