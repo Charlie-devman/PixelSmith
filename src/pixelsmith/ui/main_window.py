@@ -199,6 +199,29 @@ class MainWindow(QMainWindow):
 
         side_layout.addWidget(colour_section)
 
+        # ALGORITHM SELECTOR
+        side_layout.addSpacing(15)
+
+        algorithm_section = QLabel("ART GENERATION")
+        algorithm_section.setObjectName("section")
+        side_layout.addWidget(algorithm_section)
+
+        self.algorithm_combo = QComboBox()
+        self.algorithm_combo.addItems([
+            "Spiral",
+            "Mandelbrot",
+            "Julia",
+        ])
+        side_layout.addWidget(self.algorithm_combo)
+
+        self.algorithm_combo.currentTextChanged.connect(
+            self.update_algorithm_controls
+        )
+
+        self.update_algorithm_controls(
+            self.algorithm_combo.currentText()
+        )
+
         self.palette_combo = QComboBox()
         self.palette_combo.addItems(PALETTES.keys())
 
@@ -263,6 +286,18 @@ class MainWindow(QMainWindow):
 
         self.setCentralWidget(central)
 
+    def update_algorithm_controls(self, algorithm):
+        if algorithm in ("Mandelbrot", "Julia"):
+            self.symmetry_slider.setEnabled(False)
+            self.symmetry_slider.setToolTip(
+                "Symmetry is only used by the Spiral algorithm."
+            )
+        else:
+            self.symmetry_slider.setEnabled(True)
+            self.symmetry_slider.setToolTip(
+                "Controls the number of spiral arms."
+            )
+
     def generate_artwork(self):
 
         try:
@@ -283,12 +318,15 @@ class MainWindow(QMainWindow):
 
         QApplication.processEvents()
 
+        
         self.current_image = render_artwork(
             seed=seed,
             complexity=self.complexity_slider.value(),
             symmetry=self.symmetry_slider.value(),
             palette_name=self.palette_combo.currentText(),
+            algorithm_name=self.algorithm_combo.currentText(),
         )
+
 
         self.canvas.set_image(self.current_image)
 
