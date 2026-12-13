@@ -1,4 +1,3 @@
-
 import random
 
 from PySide6.QtWidgets import (
@@ -13,12 +12,16 @@ from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
     QFrame,
+    QInputDialog,
+    QDialog,
 )
 from PySide6.QtCore import Qt
 
 from pixelsmith.ui.canvas import ArtworkCanvas
+from pixelsmith.ui.gallery_dialog import GalleryDialog
 from pixelsmith.core.renderer import render_artwork
 from pixelsmith.core.palette import PALETTES
+from pixelsmith.core.gallery import GalleryStore
 
 
 class MainWindow(QMainWindow):
@@ -30,6 +33,7 @@ class MainWindow(QMainWindow):
         self.resize(1450, 900)
 
         self.current_image = None
+        self.gallery_store = GalleryStore()
 
         self.setStyleSheet("""
             QMainWindow {
@@ -92,6 +96,15 @@ class MainWindow(QMainWindow):
                 background-color: #0d9b87;
             }
 
+            QPushButton#gallery {
+                background-color: #374151;
+                border: 1px solid #7c3aed;
+            }
+
+            QPushButton#gallery:hover {
+                background-color: #493080;
+            }
+
             QLineEdit, QComboBox {
                 background-color: #1b2030;
                 border: 1px solid #34394d;
@@ -124,8 +137,6 @@ class MainWindow(QMainWindow):
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
-        # SIDEBAR
-
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
         sidebar.setFixedWidth(285)
@@ -142,10 +153,7 @@ class MainWindow(QMainWindow):
 
         side_layout.addWidget(title)
         side_layout.addWidget(subtitle)
-
         side_layout.addSpacing(20)
-
-        # GENERATION
 
         section = QLabel("COMPOSITION")
         section.setObjectName("section")
@@ -190,16 +198,12 @@ class MainWindow(QMainWindow):
             lambda value: self.symmetry_label.setText(str(value))
         )
 
-        # COLOURS
-
         side_layout.addSpacing(15)
 
         colour_section = QLabel("COLOUR STUDIO")
         colour_section.setObjectName("section")
-
         side_layout.addWidget(colour_section)
 
-        # ALGORITHM SELECTOR
         side_layout.addSpacing(15)
 
         algorithm_section = QLabel("ART GENERATION")
@@ -224,51 +228,44 @@ class MainWindow(QMainWindow):
 
         self.palette_combo = QComboBox()
         self.palette_combo.addItems(PALETTES.keys())
-
         side_layout.addWidget(self.palette_combo)
 
         side_layout.addSpacing(20)
 
-        # BUTTONS
-
         self.generate_button = QPushButton("Generate Artwork")
         self.generate_button.setObjectName("generate")
-
-        self.generate_button.clicked.connect(
-            self.generate_artwork
-        )
-
+        self.generate_button.clicked.connect(self.generate_artwork)
         side_layout.addWidget(self.generate_button)
 
         self.random_button = QPushButton("Randomise")
-        self.random_button.clicked.connect(
-            self.randomise
-        )
-
+        self.random_button.clicked.connect(self.randomise)
         side_layout.addWidget(self.random_button)
 
         side_layout.addSpacing(10)
 
         self.export_button = QPushButton("Export PNG")
         self.export_button.setObjectName("export")
-        self.export_button.clicked.connect(
-            self.export_artwork
-        )
-
+        self.export_button.clicked.connect(self.export_artwork)
         side_layout.addWidget(self.export_button)
+
+        self.save_gallery_button = QPushButton("Save to Gallery")
+        self.save_gallery_button.setObjectName("gallery")
+        self.save_gallery_button.clicked.connect(self.save_to_gallery)
+        side_layout.addWidget(self.save_gallery_button)
+
+        self.open_gallery_button = QPushButton("Open Gallery")
+        self.open_gallery_button.setObjectName("gallery")
+        self.open_gallery_button.clicked.connect(self.open_gallery)
+        side_layout.addWidget(self.open_gallery_button)
 
         side_layout.addStretch()
 
-        footer = QLabel("PixelSmith V0.1 | Experimental")
+        footer = QLabel("PixelSmith V0.3 | Gallery Studio")
         footer.setObjectName("muted")
-
         side_layout.addWidget(footer)
-
-        # ARTWORK AREA
 
         artwork_panel = QWidget()
         artwork_layout = QVBoxLayout(artwork_panel)
-
         artwork_layout.setContentsMargins(20, 20, 20, 20)
 
         heading = QLabel("Your Creative Workspace")
@@ -287,6 +284,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
 
     def update_algorithm_controls(self, algorithm):
+
         if algorithm in ("Mandelbrot", "Julia"):
             self.symmetry_slider.setEnabled(False)
             self.symmetry_slider.setToolTip(
@@ -308,40 +306,39 @@ class MainWindow(QMainWindow):
             )
             return
 
-        self.statusBar().showMessage(
-            "Generating artwork..."
-        )
-
+        self.statusBar().showMessage("Generating artwork...")
         self.generate_button.setEnabled(False)
 
         from PySide6.QtWidgets import QApplication
-
         QApplication.processEvents()
 
-        
-        self.current_image = render_artwork(
-            seed=seed,
-            complexity=self.complexity_slider.value(),
-            symmetry=self.symmetry_slider.value(),
-            palette_name=self.palette_combo.currentText(),
-            algorithm_name=self.algorithm_combo.currentText(),
-        )
+        try:
+            self.current_image = render_artwork(
+                seed=seed,
+                complexity=self.complexity_slider.value(),
+                symmetry=self.symmetry_slider.value(),
+                palette_name=self.palette_combo.currentText(),
+                algorithm_name=self.algorithm_combo.currentText(),
+            )
 
+            self.canvas.set_image(self.current_image)
 
-        self.canvas.set_image(self.current_image)
+            self.statusBar().showMessage(
+                f"Artwork generated | Seed: {seed}"
+            )
 
-        self.generate_button.setEnabled(True)
+        except Exception as error:
+            self.statusBar().showMessage(
+                f"Generation failed: {error}"
+            )
 
-        self.statusBar().showMessage(
-            f"Artwork generated | Seed: {seed}"
-        )
+        finally:
+            self.generate_button.setEnabled(True)
 
     def randomise(self):
 
         seed = random.randint(0, 999999999)
-
         self.seed_input.setText(str(seed))
-
         self.generate_artwork()
 
     def export_artwork(self):
@@ -366,3 +363,76 @@ class MainWindow(QMainWindow):
                 self.statusBar().showMessage(
                     "Could not save artwork."
                 )
+
+    def save_to_gallery(self):
+
+        if self.current_image is None:
+            self.statusBar().showMessage(
+                "Generate artwork before saving."
+            )
+            return
+
+        name, accepted = QInputDialog.getText(
+            self,
+            "Save Artwork",
+            "Give your artwork a name:",
+        )
+
+        if not accepted:
+            return
+
+        try:
+            artwork_id = self.gallery_store.save_artwork(
+                name=name,
+                image=self.current_image,
+                algorithm=self.algorithm_combo.currentText(),
+                seed=int(self.seed_input.text()),
+                complexity=self.complexity_slider.value(),
+                symmetry=self.symmetry_slider.value(),
+                palette=self.palette_combo.currentText(),
+            )
+
+            self.statusBar().showMessage(
+                f"Artwork saved to gallery | ID: {artwork_id[:8]}"
+            )
+
+        except Exception as error:
+            self.statusBar().showMessage(
+                f"Could not save artwork: {error}"
+            )
+
+    def open_gallery(self):
+
+        dialog = GalleryDialog(self)
+
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+
+        artwork = dialog.selected_artwork
+
+        if artwork is None:
+            return
+
+        image = self.gallery_store.load_image(artwork["id"])
+
+        if image is None:
+            self.statusBar().showMessage(
+                "Could not load the saved artwork image."
+            )
+            return
+
+        self.current_image = image
+        self.canvas.set_image(image)
+
+        self.seed_input.setText(str(artwork["seed"]))
+        self.complexity_slider.setValue(artwork["complexity"])
+        self.symmetry_slider.setValue(artwork["symmetry"])
+
+        self.algorithm_combo.setCurrentText(artwork["algorithm"])
+        self.palette_combo.setCurrentText(artwork["palette"])
+
+        self.update_algorithm_controls(artwork["algorithm"])
+
+        self.statusBar().showMessage(
+            f'Loaded artwork: {artwork["name"]}'
+        )

@@ -29,3 +29,8 @@ backups/*
 .env
 .env.*
 !.env.example
+
+# Gallery data and exports
+*.zip
+*.db
+*.sqlite3
